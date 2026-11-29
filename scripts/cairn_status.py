@@ -8,8 +8,9 @@
 
 The listing is Markdown. It shows the home folder, a table of the work in
 flight with its phase and what blocks it, a table of every candidate row
-with its marks (high rows first, then unmarked, then blocked), any file
-that could not be read, and the path of the current branch's plan. `plan` prints one plan's path and exits 0, or says why it
+with its marks (rows marked high first, then unmarked rows, then rows
+marked only blocked), any file that could not be read, and the current
+branch's plan. `plan` prints one plan's path and exits 0, or says why it
 cannot and exits 1.
 
 This is the only parser of cairn's files. It reads what the listing needs
