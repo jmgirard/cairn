@@ -7,7 +7,7 @@
     python3 cairn_status.py [-C DIR] plan '#N'       a plan by its issue or PR number
 
 The listing is Markdown. It shows the home folder, a table of the work in
-flight with its phase and what blocks it, a table of every candidate row
+flight with its phase and what blocks it (road plans first, then trail), a table of every candidate row
 with a colored circle for its marks (rows marked high first, then unmarked rows, then rows
 marked only blocked), any file that could not be read, and the current
 branch's plan. `plan` prints one plan's path and exits 0, or says why it
@@ -33,7 +33,7 @@ MARKS = ("high", "blocked")
 ICONS = {"high": "🟠", None: "⚪", "blocked": "🔵"}
 LEGEND = "🟠 high · ⚪ unmarked · 🔵 blocked"
 LABELS = ("Route", "Branch", "Issue", "Phase", "Blocked on")
-ROUTES = ("trail", "road")
+ROUTES = ("road", "trail")  # the in-flight table's order
 
 _LABEL_LINE = re.compile(r"^(%s):[ \t]*(.*)$" % "|".join(LABELS))
 _MARK = re.compile(r"^\[([^\]]*)\]\s*")
@@ -355,6 +355,11 @@ def _plan_row(plan):
     ]
 
 
+def _route_order(plan):
+    route = (plan.get("Route") or "").lower()
+    return ROUTES.index(route) if route in ROUTES else len(ROUTES)
+
+
 def _icons(row):
     return "".join(ICONS[m] for m in MARKS if m in row["marks"]) or ICONS[None]
 
@@ -395,7 +400,7 @@ def render(repo):
         lines.extend(
             _table(
                 ["Plan", "Route", "Phase", "Branch", "Issue", "Blocked on"],
-                [_plan_row(p) for p in plans],
+                [_plan_row(p) for p in sorted(plans, key=_route_order)],
                 4,
             )
         )

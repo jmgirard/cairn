@@ -350,8 +350,8 @@ class Listing(Base):
                     "",
                     "| Plan | Route | Phase | Branch | Issue | Blocked on |",
                     "|---|---|---|---|---|---|",
-                    "| fix-totals | trail | build | fix-totals | #12 |  |",
                     "| new-export | road | plan | new-export |  | arrow 15 |",
+                    "| fix-totals | trail | build | fix-totals | #12 |  |",
                     "",
                     "**Candidates (4: 2 high, 2 blocked)**",
                     "",
@@ -377,6 +377,14 @@ class Listing(Base):
         self.assertIn("| Plan | Route | Phase | Branch |\n|---|---|---|---|\n", text)
         self.assertIn("| dark | trail | build | dark |", text)
         self.assertIn("| Title |\n|---|\n| ⚪ Add a dark theme |", text)
+
+    def test_road_plans_come_before_trail_plans(self):
+        home = self.own()
+        for slug, route in (("a-trail", "trail"), ("b-road", "road"), ("c-bare", "")):
+            write(os.path.join(home, "plans", slug + ".md"), plan_text(slug, route=route))
+        text = self.listing()
+        at = [text.index("| %s |" % slug) for slug in ("b-road", "a-trail", "c-bare")]
+        self.assertEqual(at, sorted(at))
 
     def test_pipes_are_escaped(self):
         self.own("- Split a | b: Because.\n")
