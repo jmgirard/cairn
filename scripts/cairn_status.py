@@ -8,7 +8,7 @@
 
 The listing is Markdown. It shows the home folder, a table of the work in
 flight with its phase and what blocks it, a table of every candidate row
-with its marks (rows marked high first, then unmarked rows, then rows
+with a colored circle for its marks (rows marked high first, then unmarked rows, then rows
 marked only blocked), any file that could not be read, and the current
 branch's plan. `plan` prints one plan's path and exits 0, or says why it
 cannot and exits 1.
@@ -30,6 +30,8 @@ import subprocess
 import sys
 
 MARKS = ("high", "blocked")
+ICONS = {"high": "🟠", None: "⚪", "blocked": "🔵"}
+LEGEND = "🟠 high · ⚪ unmarked · 🔵 blocked"
 LABELS = ("Route", "Branch", "Issue", "Phase", "Blocked on")
 ROUTES = ("trail", "road")
 
@@ -326,12 +328,12 @@ def _cell(text):
     return (text or "").replace("|", "\\|")
 
 
-def _table(header, rows):
-    """A Markdown table. A column after the first two is kept only where a
-    row has a value in it."""
+def _table(header, rows, fixed):
+    """A Markdown table. A column after the first `fixed` is kept only where
+    a row has a value in it."""
     keep = [
         i for i in range(len(header))
-        if i < 2 or any(row[i] for row in rows)
+        if i < fixed or any(row[i] for row in rows)
     ]
     lines = [
         "| %s |" % " | ".join(header[i] for i in keep),
@@ -351,6 +353,10 @@ def _plan_row(plan):
         plan.get("Issue") or "",
         plan.get("Blocked on") or "",
     ]
+
+
+def _icons(row):
+    return "".join(ICONS[m] for m in MARKS if m in row["marks"]) or ICONS[None]
 
 
 def _order(row):
@@ -390,6 +396,7 @@ def render(repo):
             _table(
                 ["Plan", "Route", "Phase", "Branch", "Issue", "Blocked on"],
                 [_plan_row(p) for p in plans],
+                4,
             )
         )
     else:
@@ -405,13 +412,16 @@ def render(repo):
             "**Candidates (%d: %d high, %d blocked)**" % (len(rows), high, blocked)
         )
         lines.append("")
+        lines.append(LEGEND)
+        lines.append("")
         lines.extend(
             _table(
-                ["Mark", "Title", "Waits for"],
+                ["Title", "Waits for"],
                 [
-                    [", ".join(r["marks"]), r["title"], r["waits"] or ""]
+                    ["%s %s" % (_icons(r), r["title"]), r["waits"] or ""]
                     for r in sorted(rows, key=_order)
                 ],
+                1,
             )
         )
     else:
@@ -441,6 +451,10 @@ def render(repo):
 
 
 def main(argv):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")  # the circles, on any console
+    except Exception:
+        pass
     args = list(argv[1:])
     cwd = os.getcwd()
     if args[:1] == ["-C"]:

@@ -355,12 +355,14 @@ class Listing(Base):
                     "",
                     "**Candidates (4: 2 high, 2 blocked)**",
                     "",
-                    "| Mark | Title | Waits for |",
-                    "|---|---|---|",
-                    "| high | Fix wrong totals (#12) |  |",
-                    "| high, blocked | Fix the date parser | #40 |",
-                    "|  | Add a dark theme |  |",
-                    "| blocked | Add a parquet export | arrow 15 |",
+                    "🟠 high · ⚪ unmarked · 🔵 blocked",
+                    "",
+                    "| Title | Waits for |",
+                    "|---|---|",
+                    "| 🟠 Fix wrong totals (#12) |  |",
+                    "| 🟠🔵 Fix the date parser | #40 |",
+                    "| ⚪ Add a dark theme |  |",
+                    "| 🔵 Add a parquet export | arrow 15 |",
                     "",
                     "Plan for this branch (fix-totals): `%s`"
                     % os.path.join(home, "plans", "fix-totals.md"),
@@ -374,11 +376,11 @@ class Listing(Base):
         text = self.listing()
         self.assertIn("| Plan | Route | Phase | Branch |\n|---|---|---|---|\n", text)
         self.assertIn("| dark | trail | build | dark |", text)
-        self.assertIn("| Mark | Title |\n|---|---|\n|  | Add a dark theme |", text)
+        self.assertIn("| Title |\n|---|\n| ⚪ Add a dark theme |", text)
 
     def test_pipes_are_escaped(self):
         self.own("- Split a | b: Because.\n")
-        self.assertIn("|  | Split a \\| b |", self.listing())
+        self.assertIn("| ⚪ Split a \\| b |", self.listing())
 
     def test_empty_repo_listing(self):
         home = self.own()

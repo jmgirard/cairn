@@ -78,7 +78,7 @@ class SessionStart(unittest.TestCase):
         text = self.context(self.run_hook())
         self.assertIn("Home folder: `%s`" % home, text)
         self.assertIn("| add-export | road | build | add-export | arrow 15 |", text)
-        self.assertIn("| high | Fix wrong totals (#12) |", text)
+        self.assertIn("| 🟠 Fix wrong totals (#12) |", text)
         self.assertIn("**Candidates (1: 1 high, 0 blocked)**", text)
         self.assertIn("Plan for this branch (add-export): `%s`" % plan, text)
         self.assertNotIn("BODY TEXT", text)
