@@ -76,14 +76,11 @@ class SessionStart(unittest.TestCase):
             "BODY TEXT THAT MUST NOT BE INJECTED\n",
         )
         text = self.context(self.run_hook())
-        self.assertIn("Home folder: %s" % home, text)
-        self.assertIn(
-            "- add-export · road · build · branch add-export · BLOCKED on: arrow 15",
-            text,
-        )
-        self.assertIn("- Fix wrong totals (#12)", text)
-        self.assertIn("Candidates: 1 (1 high, 0 blocked)", text)
-        self.assertIn("Plan for this branch (add-export): %s" % plan, text)
+        self.assertIn("Home folder: `%s`" % home, text)
+        self.assertIn("| add-export | road | build | add-export | arrow 15 |", text)
+        self.assertIn("| 🟠 Fix wrong totals (#12) |", text)
+        self.assertIn("**Candidates (1: 1 high, 0 blocked)**", text)
+        self.assertIn("Plan for this branch (add-export): `%s`" % plan, text)
         self.assertNotIn("BODY TEXT", text)
         self.assertNotIn("Sums ignore weights", text)
 
@@ -91,7 +88,7 @@ class SessionStart(unittest.TestCase):
         write(os.path.join(self.top, "cairn", "ROADMAP.md"), "# Roadmap\n")
         with tempfile.TemporaryDirectory() as elsewhere:
             out = self.run_hook(cwd=elsewhere)
-        self.assertIn("cairn: me/proj (own repo)", self.context(out))
+        self.assertIn("**me/proj** · own repo", self.context(out))
 
     def test_v2_repo_is_named_and_pointed_to_setup(self):
         write(os.path.join(self.top, "cairn", "ROADMAP.md"), "# Roadmap\n")
@@ -99,13 +96,13 @@ class SessionStart(unittest.TestCase):
         text = self.context(self.run_hook())
         self.assertIn("cairn v2 files", text)
         self.assertIn("`/cairn setup`", text)
-        self.assertNotIn("Candidates:", text)
+        self.assertNotIn("Candidates", text)
 
     def test_garbage_input_never_fails(self):
         write(os.path.join(self.top, "cairn", "ROADMAP.md"), "# Roadmap\n")
         for stdin in ("", "not json", "[1, 2]", "null"):
             out = self.run_hook(stdin=stdin)
-            self.assertIn("cairn: me/proj (own repo)", self.context(out), stdin)
+            self.assertIn("**me/proj** · own repo", self.context(out), stdin)
 
     def test_hooks_json_wires_the_two_hooks(self):
         with open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8") as handle:

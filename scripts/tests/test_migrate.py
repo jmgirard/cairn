@@ -319,9 +319,9 @@ class OwnRepo(Base):
         self.own()
         self.run_main("--apply")
         listing = cs.render(cs.resolve(self.top))
-        self.assertIn("cairn: hosts/proj (own repo)", listing)
-        self.assertIn("Work in flight (3):", listing)
-        self.assertIn("Candidates: 4 (1 high, 0 blocked)", listing)
+        self.assertIn("**hosts/proj** · own repo", listing)
+        self.assertIn("**In flight (3)**", listing)
+        self.assertIn("**Candidates (4: 1 high, 0 blocked)**", listing)
         self.assertNotIn("Problems", listing)
 
     def test_notes_tell_the_session_what_is_left_to_judge(self):
@@ -401,8 +401,8 @@ class GuestRepo(Base):
         self.guest()
         self.run_main("--apply")
         listing = cs.render(cs.resolve(self.top))
-        self.assertIn("cairn: hosts/proj (guest repo)", listing)
-        self.assertIn("Work in flight (3):", listing)
+        self.assertIn("**hosts/proj** · guest repo", listing)
+        self.assertIn("**In flight (3)**", listing)
         self.assertNotIn("Problems", listing)
 
     def test_upstream_names_the_home_folder_when_it_exists(self):
