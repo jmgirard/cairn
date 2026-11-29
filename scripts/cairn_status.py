@@ -6,10 +6,10 @@
     python3 cairn_status.py [-C DIR] plan SLUG       a plan by any unique start of its slug
     python3 cairn_status.py [-C DIR] plan '#N'       a plan by its issue or PR number
 
-The listing shows the home folder, the work in flight with its phase and
-what blocks it, the `[high]` and `[blocked]` candidate rows, the candidate
-count, any file that could not be read, and the path of the current
-branch's plan. `plan` prints one plan's path and exits 0, or says why it
+The listing is Markdown. It shows the home folder, a table of the work in
+flight with its phase and what blocks it, a table of every candidate row
+with its marks (high rows first, then unmarked, then blocked), any file
+that could not be read, and the path of the current branch's plan. `plan` prints one plan's path and exits 0, or says why it
 cannot and exits 1.
 
 This is the only parser of cairn's files. It reads what the listing needs
@@ -321,22 +321,45 @@ def find_plan(repo, arg):
     )
 
 
-def _plan_line(plan):
-    parts = [
+def _cell(text):
+    return (text or "").replace("|", "\\|")
+
+
+def _table(header, rows):
+    """A Markdown table. A column after the first two is kept only where a
+    row has a value in it."""
+    keep = [
+        i for i in range(len(header))
+        if i < 2 or any(row[i] for row in rows)
+    ]
+    lines = [
+        "| %s |" % " | ".join(header[i] for i in keep),
+        "|%s|" % "|".join("---" for _ in keep),
+    ]
+    for row in rows:
+        lines.append("| %s |" % " | ".join(_cell(row[i]) for i in keep))
+    return lines
+
+
+def _plan_row(plan):
+    return [
         plan["slug"],
         (plan.get("Route") or "no route").lower(),
         plan.get("Phase") or "no phase",
-        "branch %s" % (plan.get("Branch") or "none"),
+        plan.get("Branch") or "none",
+        plan.get("Issue") or "",
+        plan.get("Blocked on") or "",
     ]
-    if plan.get("Issue"):
-        parts.append("issue %s" % plan["Issue"])
-    if plan.get("Blocked on"):
-        parts.append("BLOCKED on: %s" % plan["Blocked on"])
-    return "- " + " · ".join(parts)
+
+
+def _order(row):
+    if "high" in row["marks"]:
+        return 0
+    return 2 if "blocked" in row["marks"] else 1
 
 
 def render(repo):
-    """The listing as text, or None where cwd is not a cairn repo."""
+    """The listing as Markdown text, or None where cwd is not a cairn repo."""
     if repo is None or repo.kind is None:
         return None
     if repo.kind == "v2":
@@ -349,8 +372,9 @@ def render(repo):
         problems.extend(found)
         kind = "guest repo, `Maintainer: yes`" if maintainer else "guest repo"
     lines = [
-        "cairn: %s (%s)" % (repo.slug or os.path.basename(repo.top), kind),
-        "Home folder: %s" % (repo.home or "not found"),
+        "**%s** · %s" % (repo.slug or os.path.basename(repo.top), kind),
+        "",
+        "Home folder: %s" % ("`%s`" % repo.home if repo.home else "not found"),
         "",
     ]
 
@@ -359,41 +383,52 @@ def render(repo):
         plans, found = read_plans(repo.home)
         problems.extend(found)
     if plans:
-        lines.append("Work in flight (%d):" % len(plans))
-        lines.extend(_plan_line(p) for p in plans)
+        lines.append("**In flight (%d)**" % len(plans))
+        lines.append("")
+        lines.extend(
+            _table(
+                ["Plan", "Route", "Phase", "Branch", "Issue", "Blocked on"],
+                [_plan_row(p) for p in plans],
+            )
+        )
     else:
-        lines.append("Work in flight: none")
+        lines.append("**In flight:** none")
     lines.append("")
 
     rows, found = read_roadmap(repo.roadmap)
     problems.extend(found)
-    high = [r for r in rows if "high" in r["marks"]]
-    blocked = [r for r in rows if "blocked" in r["marks"]]
-    if high:
-        lines.append("`[high]` candidates (%d):" % len(high))
-        lines.extend("- %s" % r["title"] for r in high)
+    if rows:
+        high = sum(1 for r in rows if "high" in r["marks"])
+        blocked = sum(1 for r in rows if "blocked" in r["marks"])
+        lines.append(
+            "**Candidates (%d: %d high, %d blocked)**" % (len(rows), high, blocked)
+        )
         lines.append("")
-    if blocked:
-        lines.append("`[blocked]` candidates (%d):" % len(blocked))
-        for row in blocked:
-            waits = ": waits for %s" % row["waits"] if row["waits"] else ""
-            lines.append("- %s%s" % (row["title"], waits))
-        lines.append("")
-    lines.append(
-        "Candidates: %d (%d high, %d blocked)"
-        % (len(rows), len(high), len(blocked))
-    )
+        lines.extend(
+            _table(
+                ["Mark", "Title", "Waits for"],
+                [
+                    [", ".join(r["marks"]), r["title"], r["waits"] or ""]
+                    for r in sorted(rows, key=_order)
+                ],
+            )
+        )
+    else:
+        lines.append("**Candidates:** none")
 
     if problems:
         lines.append("")
-        lines.append("Problems (%d):" % len(problems))
+        lines.append("**Problems (%d)**" % len(problems))
+        lines.append("")
         lines.extend("- %s" % p for p in problems)
 
     lines.append("")
     branch = repo.branch or "(detached)"
     hits = plans_for_branch(plans, repo.branch)
     if len(hits) == 1:
-        lines.append("Plan for this branch (%s): %s" % (branch, hits[0]["path"]))
+        lines.append(
+            "Plan for this branch (%s): `%s`" % (branch, hits[0]["path"])
+        )
     elif hits:
         lines.append(
             "Plan for this branch (%s): %d plans name it: %s"

@@ -170,7 +170,7 @@ class Resolve(Base):
         self.own(url=None)
         text = self.listing()
         self.assertIn("Home folder: not found", text)
-        self.assertIn("Problems (1):", text)
+        self.assertIn("**Problems (1)**", text)
         self.assertIn("home folder cannot be found", text)
 
 
@@ -327,6 +327,7 @@ class Listing(Base):
             "- [high] Fix wrong totals (#12): Sums ignore weights in `total()`.\n"
             "- [blocked] Add a parquet export: Asked for. Waits for arrow 15.\n"
             "- Add a dark theme: Asked for.\n"
+            "- [high] [blocked] Fix the date parser: Wrong years. Waits for #40.\n"
         )
         write(
             os.path.join(home, "plans", "fix-totals.md"),
@@ -341,26 +342,43 @@ class Listing(Base):
             self.listing(),
             "\n".join(
                 [
-                    "cairn: me/proj (own repo)",
-                    "Home folder: %s" % home,
+                    "**me/proj** · own repo",
                     "",
-                    "Work in flight (2):",
-                    "- fix-totals · trail · build · branch fix-totals · issue #12",
-                    "- new-export · road · plan · branch new-export · BLOCKED on: arrow 15",
+                    "Home folder: `%s`" % home,
                     "",
-                    "`[high]` candidates (1):",
-                    "- Fix wrong totals (#12)",
+                    "**In flight (2)**",
                     "",
-                    "`[blocked]` candidates (1):",
-                    "- Add a parquet export: waits for arrow 15",
+                    "| Plan | Route | Phase | Branch | Issue | Blocked on |",
+                    "|---|---|---|---|---|---|",
+                    "| fix-totals | trail | build | fix-totals | #12 |  |",
+                    "| new-export | road | plan | new-export |  | arrow 15 |",
                     "",
-                    "Candidates: 3 (1 high, 1 blocked)",
+                    "**Candidates (4: 2 high, 2 blocked)**",
                     "",
-                    "Plan for this branch (fix-totals): %s"
+                    "| Mark | Title | Waits for |",
+                    "|---|---|---|",
+                    "| high | Fix wrong totals (#12) |  |",
+                    "| high, blocked | Fix the date parser | #40 |",
+                    "|  | Add a dark theme |  |",
+                    "| blocked | Add a parquet export | arrow 15 |",
+                    "",
+                    "Plan for this branch (fix-totals): `%s`"
                     % os.path.join(home, "plans", "fix-totals.md"),
                 ]
             ),
         )
+
+    def test_narrow_tables_without_optional_values(self):
+        home = self.own("- Add a dark theme: Asked for.\n")
+        write(os.path.join(home, "plans", "dark.md"), plan_text("dark"))
+        text = self.listing()
+        self.assertIn("| Plan | Route | Phase | Branch |\n|---|---|---|---|\n", text)
+        self.assertIn("| dark | trail | build | dark |", text)
+        self.assertIn("| Mark | Title |\n|---|---|\n|  | Add a dark theme |", text)
+
+    def test_pipes_are_escaped(self):
+        self.own("- Split a | b: Because.\n")
+        self.assertIn("|  | Split a \\| b |", self.listing())
 
     def test_empty_repo_listing(self):
         home = self.own()
@@ -368,12 +386,13 @@ class Listing(Base):
             self.listing(),
             "\n".join(
                 [
-                    "cairn: me/proj (own repo)",
-                    "Home folder: %s" % home,
+                    "**me/proj** · own repo",
                     "",
-                    "Work in flight: none",
+                    "Home folder: `%s`" % home,
                     "",
-                    "Candidates: 0 (0 high, 0 blocked)",
+                    "**In flight:** none",
+                    "",
+                    "**Candidates:** none",
                     "",
                     "Plan for this branch (main): none",
                 ]
@@ -384,25 +403,25 @@ class Listing(Base):
         home = self.own("- [low] Add a thing: Because.\n")
         write(os.path.join(home, "plans", "bare.md"), "# bare\n")
         text = self.listing()
-        self.assertIn("Problems (4):", text)
+        self.assertIn("**Problems (4)**", text)
         self.assertIn("- ROADMAP.md line 1: `[low]` is not a mark", text)
-        self.assertIn("- bare · no route · no phase · branch none", text)
+        self.assertIn("| bare | no route | no phase | none |", text)
 
     def test_guest_listing_reads_the_home_folder(self):
         home = self.guest("- Add a thing: Because.\n")
         text = self.listing()
-        self.assertIn("cairn: hosts/host-repo (guest repo)", text)
-        self.assertIn("Home folder: %s" % home, text)
-        self.assertIn("Candidates: 1 (0 high, 0 blocked)", text)
+        self.assertIn("**hosts/host-repo** · guest repo", text)
+        self.assertIn("Home folder: `%s`" % home, text)
+        self.assertIn("**Candidates (1: 0 high, 0 blocked)**", text)
         self.assertNotIn("Problems", text)
 
     def test_guest_maintainer_line(self):
         self.guest(profile="# Profile\n\nMaintainer: yes\n\n## Verify\n")
-        self.assertIn("(guest repo, `Maintainer: yes`)", self.listing())
+        self.assertIn("· guest repo, `Maintainer: yes`", self.listing())
 
     def test_maintainer_line_below_a_heading_does_not_count(self):
         self.guest(profile="# Profile\n\n## Verify\nMaintainer: yes\n")
-        self.assertIn("(guest repo)", self.listing())
+        self.assertIn("· guest repo\n", self.listing())
 
     def test_guest_without_a_profile_is_a_problem(self):
         self.guest(profile=None)
@@ -486,7 +505,7 @@ class Main(Base):
         self.own()
         code, out = self.run_main()
         self.assertEqual(code, 0)
-        self.assertIn("cairn: me/proj (own repo)", out)
+        self.assertIn("**me/proj** · own repo", out)
 
     def test_usage_errors(self):
         self.own()

@@ -2,8 +2,7 @@
 """SessionStart hook: print the status script's listing for this repo.
 
 The listing holds the home-folder path, the work in flight with its phase
-and what blocks it, the `[high]` and `[blocked]` candidate rows, the
-candidate count, any file the script could not read, and the path of the
+and what blocks it, every candidate row's title and marks, any file the script could not read, and the path of the
 current branch's plan. In a repo that still has cairn v2 files, the hook
 says so and points to `/cairn setup`.
 
