@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **`/cairn status` lists every candidate.** The listing now shows each
+  candidate's title and marks in a table, `[high]` rows first, then
+  unmarked rows, then `[blocked]` rows with what they wait for. Work in
+  flight is a table too, and the listing uses Markdown so it reads as
+  sections and tables in chat. The session-start text shows the same
+  listing.
+
 - **A guest checkout goes back to the default branch after its PR merges
   or closes.** The last step of `/cairn review`, which `/cairn resume`
   also runs, now commits the repo's home folder where `~/.cairn` is a git
