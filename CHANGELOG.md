@@ -2,13 +2,14 @@
 
 ## Unreleased
 
-- **cairn writes shorter PR descriptions and changelog entries.** The
-  PR description and squash commit message now list only the user's
-  answers under "Choices made", not choices the session made on its own.
-  "How it was checked" names each check without its result. Changelog
-  entries and other prose cairn drafts for readers now draw only on what
-  changes for someone using the software. They no longer copy the length
-  of earlier entries in the repo.
+- **cairn's instructions aim for shorter PR descriptions and changelog
+  entries.** In the PR description and squash commit message, "Choices
+  made" now covers only the user's answers to cairn's questions, and
+  "How it was checked" no longer asks for each check's result. A
+  changelog entry or other text for readers still takes its structure,
+  format, and terms from the repo's existing entries, but not its
+  length. Its drafter gets the facts those readers need, not the whole
+  plan.
 
 - **`/cairn status` lists every candidate.** The listing now shows each
   candidate's title in a table, with a colored circle for its marks: rows
