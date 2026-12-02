@@ -106,9 +106,9 @@ The merge record is written once, from the plan. It is the PR description and th
 
 - `What changed:` covers every changelog entry in the PR.
 - `Why:` says what was wrong or wanted.
-- `Choices made:` covers every answer the user gave to the question set, and every choice of the session's that changes what the user gets.
+- `Choices made:` covers every answer the user gave to the question set.
 - `Left out:` covers every item the plan marks as later, a candidate row, or dropped. It does not list dropped findings.
-- `How it was checked:` covers every check in the plan, with its result.
+- `How it was checked:` covers every check in the plan.
 
 ### PROFILE
 
@@ -163,7 +163,7 @@ Otherwise drop it.
 
 ## Text for other readers
 
-- Standalone prose is what the work produces for readers: changelog entries, vignettes, new help pages, README sections, and PR and issue text in a guest repo. A fresh subagent that never saw the session drafts it. Its brief holds the facts, two or three existing texts of the same kind from the repo, and the user's samples where `~/.cairn/samples.md` exists. The brief labels each for its job. The examples set the conventions: length, structure, format, and terms. The samples set the voice: phrasing, and never subject or length.
+- Standalone prose is what the work produces for readers: changelog entries, vignettes, new help pages, README sections, and PR and issue text in a guest repo. A fresh subagent that never saw the session drafts it. Its brief holds the facts its readers need, two or three existing texts of the same kind from the repo, and the user's samples where `~/.cairn/samples.md` exists. The brief labels each for its job. The examples set the conventions: structure, format, and terms. The samples set the voice: phrasing, and never subject or length.
 - A second fresh subagent reads the draft cold and reports what it says and what it asks of the reader. If that differs from the brief, redraft from the brief. For text posted after the review, give the cold reader the diff too, and have it report any statement about behavior that the diff does not support.
 - Inside a cairn verb, this step writes what the work produces, even where a writing skill of the user's says it covers them. That skill writes replies and messages to people.
 - Text woven into code is written inline: code comments, edits to existing help text, and error and warning messages. It says what the code does or why, never the story of the change, and it matches the neighboring text.
