@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **In a guest repo, `/cairn review` opens a PR only after you approve
+  the text it shows you.** Before, a session could treat another
+  session's request to open a PR as your approval.
+
 - **cairn's instructions aim for shorter PR descriptions and changelog
   entries.** In the PR description and squash commit message, "Choices
   made" now covers only the user's answers to cairn's questions, and
