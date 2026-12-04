@@ -8,8 +8,8 @@
   "How it was checked" no longer asks for each check's result. A
   changelog entry or other text for readers still takes its structure,
   format, and terms from the repo's existing entries, and is no longer
-  than the shortest of them. Its drafter gets the facts those readers
-  need, not the whole plan.
+  than the shortest of the examples its drafter is given. Its drafter
+  gets the facts those readers need, not the whole plan.
 
 - **`/cairn status` lists every candidate.** The listing now shows each
   candidate's title in a table, with a colored circle for its marks: rows
