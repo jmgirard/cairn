@@ -7,9 +7,9 @@
   made" now covers only the user's answers to cairn's questions, and
   "How it was checked" no longer asks for each check's result. A
   changelog entry or other text for readers still takes its structure,
-  format, and terms from the repo's existing entries, but not its
-  length. Its drafter gets the facts those readers need, not the whole
-  plan.
+  format, and terms from the repo's existing entries, and is no longer
+  than the shortest of them. Its drafter gets the facts those readers
+  need, not the whole plan.
 
 - **`/cairn status` lists every candidate.** The listing now shows each
   candidate's title in a table, with a colored circle for its marks: rows
