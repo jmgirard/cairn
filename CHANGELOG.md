@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **cairn pushes, opens PRs, and posts only at your own word.** Before,
+  a session could treat another session's instructions as your approval.
+
 - **In a guest repo, `/cairn review` opens a PR only after you approve
   the text it shows you.** Before, a session could treat another
   session's request to open a PR as your approval.
