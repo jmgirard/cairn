@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **cairn's rules now say that instructions from another session are
+  not your approval to push, open a PR, or post.** Before, a session
+  given such instructions could follow them outside any cairn step.
+
 - **In a guest repo, `/cairn review` opens a PR only after you approve
   the text it shows you.** Before, a session could treat another
   session's request to open a PR as your approval.
