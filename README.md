@@ -131,7 +131,7 @@ Findings are sorted by whether they come from ordinary use. That means a user's 
 
 - A problem the change caused is fixed in the same PR.
 - An older problem with a failing input from ordinary use is proposed to you as an issue.
-- A problem that only shows on an input the reviewer had to make up gets an input check (i.e., one assertion that refuses the input with a clear error) or is dropped. It is never fixed by making that input work.
+- A problem that only shows on an input the reviewer had to make up is dropped.
 
 ## Working in someone else's repo
 
