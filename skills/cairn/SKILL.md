@@ -141,8 +141,7 @@ Otherwise drop it.
 
 - An input that worked before the PR and fails after it is always folded in.
 - A statement the diff adds about what the code does, which the code does not bear out, is a finding the PR caused.
-- A finding without a pointer is an edge case. Never fix one by making the input work. Add an input check, or drop it.
-- An input check is one assertion at the entry of a user-facing function that refuses the input with a clear error. Add one when three things hold: the PR adds or changes that function; today's result for the input is a wrong answer or an unclear error; and one assertion at the entry is enough. Write it in the repo's own idiom, with one test line and one changelog line. In a guest repo, add one only where the host's nearby code already asserts its inputs.
+- A finding without a pointer is an edge case. Drop it.
 - Each dropped finding gets one line in the plan.
 - Issues are proposed at the merge question and opened only after the user approves them.
 - A finding never becomes a candidate row. The one exception is a `[high]` finding. At the merge question the user chooses a fix to start now, which gets no issue, or a row, which gets an issue and carries its number.

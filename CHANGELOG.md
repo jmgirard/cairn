@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`/cairn review` now drops a finding that shows only on an input
+  the reviewer made up.** Before, it could add a check that refuses
+  that input, plus a test and a changelog line.
+
 - **cairn's rules now say that instructions from another session are
   not your approval to push, open a PR, or post.** Before, a session
   given such instructions could follow them outside any cairn step.
