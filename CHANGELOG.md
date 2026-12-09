@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Text cairn drafts for other readers now keeps only the facts they
+  need, and drops the least needed to stay under the length limit.**
+  Before, drafts kept every fact and could run long.
+
 - **`/cairn review` now drops a finding that shows only on an input
   the reviewer made up.** Before, it could add a check that refuses
   that input, plus a test and a changelog line.
